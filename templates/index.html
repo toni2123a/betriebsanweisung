@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BA Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=Sora:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #f4fbff;
+      --bg-b: #fff9ef;
+      --ink: #0b1d2c;
+      --muted: #4d6377;
+      --panel: rgba(255, 255, 255, 0.86);
+      --stroke: rgba(11, 29, 44, 0.12);
+      --accent: #0b7285;
+      --accent-2: #ff8f3f;
+      --ok: #13795b;
+      --warn: #9a3412;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "IBM Plex Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1000px 500px at 15% -10%, rgba(11, 114, 133, 0.25), transparent 70%),
+        radial-gradient(900px 500px at 95% 15%, rgba(255, 143, 63, 0.2), transparent 70%),
+        linear-gradient(130deg, var(--bg-a), var(--bg-b));
+      padding: 22px;
+    }
+
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+
+    .hero,
+    .panel {
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 16px 36px rgba(11, 29, 44, 0.08);
+    }
+
+    .hero {
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "Sora", sans-serif;
+      font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .chip {
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+      font-family: "Sora", sans-serif;
+    }
+
+    .row {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr;
+      margin-bottom: 10px;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      padding: 10px 12px;
+      font: inherit;
+      background: #fff;
+    }
+
+    textarea { min-height: 86px; resize: vertical; }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button.primary {
+      border-color: transparent;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #0f8ea5);
+      box-shadow: 0 8px 16px rgba(11, 114, 133, 0.25);
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, #fff, #f6f8fb);
+    }
+
+    button.warn {
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(135deg, #b54708, #e6600e);
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    .status.ok { color: var(--ok); }
+    .status.err { color: #a72828; }
+
+    #workspace { display: none; }
+    .stack { display: grid; gap: 12px; }
+
+    .docs {
+      display: grid;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .doc {
+      border: 1px solid var(--stroke);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .doc h4 { margin: 0; font-size: 0.95rem; }
+    .doc p { margin: 6px 0; color: var(--muted); font-size: 0.86rem; }
+    .doc .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .doc .actions button { width: auto; padding: 6px 10px; font-size: 0.82rem; }
+
+    @media (min-width: 980px) {
+      .grid {
+        grid-template-columns: 350px 1fr;
+        align-items: start;
+      }
+
+      .row.cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="hero">
+      <div>
+        <h1>BA Studio</h1>
+        <p>Mandantenfaehige Betriebsanweisungen per Baukasten, Wizard und Freigabe.</p>
+      </div>
+      <div class="chip" id="authState">Nicht eingeloggt</div>
+    </section>
+
+    <section class="grid">
+      <aside class="panel stack">
+        <div>
+          <h2>Login</h2>
+          <div class="row">
+            <input id="authEmail" type="email" placeholder="E-Mail" />
+            <input id="authPassword" type="password" placeholder="Passwort" />
+            <input id="authFullName" type="text" placeholder="Name (nur Registrierung)" />
+          </div>
+          <div class="row cols-2">
+            <button class="primary" id="loginBtn">Einloggen</button>
+            <button class="secondary" id="registerBtn">Registrieren</button>
+          </div>
+          <div class="status" id="authStatus"></div>
+        </div>
+
+        <div>
+          <h2>Mandant</h2>
+          <div class="row">
+            <input id="tenantSlug" type="text" placeholder="Tenant-Slug z. B. firma-a" />
+            <button class="secondary" id="loadTenantsBtn">Meine Firmen laden</button>
+            <div id="tenantList" class="status"></div>
+          </div>
+        </div>
+
+        <div id="workspace">
+          <h2>Branding</h2>
+          <div class="row">
+            <input id="logoUrl" type="url" placeholder="Logo URL" />
+            <input id="primaryColor" type="text" placeholder="#005F73" />
+            <input id="secondaryColor" type="text" placeholder="#E9D8A6" />
+            <input id="headerText" type="text" placeholder="Kopfzeile" />
+            <input id="footerText" type="text" placeholder="Fusszeile" />
+            <button class="primary" id="saveBrandingBtn">Branding speichern</button>
+          </div>
+          <div class="status" id="brandingStatus"></div>
+        </div>
+      </aside>
+
+      <section class="stack" id="workspaceMain" style="display:none;">
+        <article class="panel">
+          <h2>BA Baukasten</h2>
+          <div class="row cols-2">
+            <input id="baTitle" type="text" placeholder="Titel" />
+            <select id="baType">
+              <option value="hazardous_substance">Gefahrstoff</option>
+              <option value="biological_agent">Biostoff</option>
+              <option value="work_equipment">Arbeitsmittel</option>
+            </select>
+          </div>
+          <div class="row">
+            <textarea id="baContent" placeholder='Strukturierte BA-Daten (JSON)'></textarea>
+            <button class="secondary" id="loadTemplateBtn">Pflichtstruktur laden</button>
+            <button class="primary" id="createBaBtn">BA anlegen</button>
+          </div>
+          <div class="status" id="baStatus"></div>
+        </article>
+
+        <article class="panel">
+          <h2>Wizard</h2>
+          <div class="row cols-2">
+            <select id="wizardType">
+              <option value="hazardous_substance">Gefahrstoff</option>
+              <option value="biological_agent">Biostoff</option>
+              <option value="work_equipment">Arbeitsmittel</option>
+            </select>
+            <button class="primary" id="startWizardBtn">Wizard starten</button>
+          </div>
+          <div class="row">
+            <input id="wizardAnswer" type="text" placeholder="Antwort auf aktuelle Frage" />
+            <button class="secondary" id="sendWizardAnswerBtn">Antwort senden</button>
+            <input id="wizardDraftTitle" type="text" placeholder="Titel fuer BA aus Wizard" />
+            <button class="warn" id="generateFromWizardBtn">Entwurf erzeugen</button>
+          </div>
+          <div class="status" id="wizardStatus">Noch kein Wizard aktiv.</div>
+        </article>
+
+        <article class="panel">
+          <h2>Dokumente</h2>
+          <div class="row cols-2">
+            <button class="secondary" id="loadDocsBtn">Dokumente laden</button>
+            <button class="secondary" id="loadAuditBtn">Audit laden</button>
+          </div>
+          <div class="docs" id="docs"></div>
+          <div class="status" id="auditStatus"></div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      token: localStorage.getItem("ba_token") || "",
+      tenantSlug: localStorage.getItem("ba_tenant_slug") || "",
+      activeWizardId: null,
+    };
+
+    const byId = (id) => document.getElementById(id);
+
+    const BA_CONTENT_TEMPLATES = {
+      hazardous_substance: {
+        meta: {
+          anwendungsbereich: "",
+          arbeitsbereich: "",
+          arbeitsplatz: "",
+          taetigkeit: "",
+          gefahrstoff_bezeichnung: "",
+          signalwort: "",
+          h_hinweise: "",
+          p_hinweise: "",
+          notruf: "112",
+          ersthelfer: "",
+        },
+        sections: {
+          gefahren_mensch_umwelt: "",
+          schutzmassnahmen_verhaltensregeln: "",
+          verhalten_im_gefahrfall: "",
+          erste_hilfe: "",
+          sachgerechte_entsorgung: "",
+          unterweisung_hinweis: "",
+        },
+      },
+      biological_agent: {
+        meta: {
+          anwendungsbereich: "",
+          arbeitsbereich: "",
+          arbeitsplatz: "",
+          taetigkeit: "",
+          biostoff_risikogruppe: "",
+          uebertragungswege: "",
+          notruf: "112",
+          ersthelfer: "",
+        },
+        sections: {
+          gefahren_mensch: "",
+          schutzmassnahmen_verhaltensregeln: "",
+          verhalten_im_gefahrfall: "",
+          erste_hilfe: "",
+          sachgerechte_entsorgung: "",
+          weitere_informationen: "",
+        },
+      },
+      work_equipment: {
+        meta: {
+          anwendungsbereich: "",
+          arbeitsbereich: "",
+          arbeitsplatz: "",
+          taetigkeit: "",
+          arbeitsmittel: "",
+          notruf: "112",
+          ersthelfer: "",
+        },
+        sections: {
+          gefaehrdungen: "",
+          schutzmassnahmen_verhaltensregeln: "",
+          verhalten_bei_betriebsstoerungen: "",
+          erste_hilfe: "",
+          wartung_instandhaltung: "",
+          weitere_informationen: "",
+        },
+      },
+    };
+
+    function getContentTemplate(baType) {
+      const template = BA_CONTENT_TEMPLATES[baType] || BA_CONTENT_TEMPLATES.work_equipment;
+      return JSON.parse(JSON.stringify(template));
+    }
+
+    function loadContentTemplate(baType = byId("baType").value) {
+      const template = getContentTemplate(baType);
+      byId("baContent").value = JSON.stringify(template, null, 2);
+    }
+
+    function parseErrorDetails(data) {
+      const missingMeta = Array.isArray(data?.missing_meta) ? data.missing_meta : [];
+      const missingSections = Array.isArray(data?.missing_sections) ? data.missing_sections : [];
+      if (!missingMeta.length && !missingSections.length) {
+        return data?.detail || "Unbekannter Fehler";
+      }
+
+      const parts = [];
+      if (missingMeta.length) parts.push(`Fehlende Stammdaten: ${missingMeta.join(", ")}`);
+      if (missingSections.length) parts.push(`Fehlende Pflichtabschnitte: ${missingSections.join(", ")}`);
+      return parts.join(" | ");
+    }
+
+    function setStatus(id, text, kind = "") {
+      const node = byId(id);
+      node.textContent = text;
+      node.className = `status ${kind}`.trim();
+    }
+
+    function updateAuthUI(userEmail = "") {
+      const loggedIn = Boolean(state.token);
+      byId("workspace").style.display = loggedIn ? "block" : "none";
+      byId("workspaceMain").style.display = loggedIn ? "grid" : "none";
+      byId("authState").textContent = loggedIn ? `Eingeloggt${userEmail ? ` als ${userEmail}` : ""}` : "Nicht eingeloggt";
+      if (state.tenantSlug) byId("tenantSlug").value = state.tenantSlug;
+    }
+
+    async function api(path, method = "GET", body = null, withTenant = true) {
+      const headers = { "Content-Type": "application/json" };
+      if (state.token) headers.Authorization = `Token ${state.token}`;
+      const slug = byId("tenantSlug").value.trim();
+      if (withTenant && slug) headers["X-Tenant-Slug"] = slug;
+
+      const response = await fetch(path, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null,
+      });
+
+      const isPdf = response.headers.get("content-type")?.includes("application/pdf");
+      if (isPdf) return { ok: response.ok, pdf: await response.blob() };
+
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
+      return { ok: response.ok, data, status: response.status };
+    }
+
+    async function loginOrRegister(mode) {
+      const email = byId("authEmail").value.trim();
+      const password = byId("authPassword").value;
+      const fullName = byId("authFullName").value.trim();
+      if (!email || !password) {
+        setStatus("authStatus", "E-Mail und Passwort erforderlich.", "err");
+        return;
+      }
+
+      const payload = mode === "register" ? { email, password, full_name: fullName } : { email, password };
+      const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const result = await api(endpoint, "POST", payload, false);
+      if (!result.ok) {
+        setStatus("authStatus", result.data?.detail || "Authentifizierung fehlgeschlagen.", "err");
+        return;
+      }
+
+      state.token = result.data.token;
+      localStorage.setItem("ba_token", state.token);
+      setStatus("authStatus", mode === "register" ? "Registrierung erfolgreich." : "Login erfolgreich.", "ok");
+      updateAuthUI(result.data.user?.email || "");
+    }
+
+    async function loadTenants() {
+      const result = await api("/api/tenants/");
+      if (!result.ok) {
+        setStatus("tenantList", "Mandanten konnten nicht geladen werden.", "err");
+        return;
+      }
+      const tenants = result.data || [];
+      if (!tenants.length) {
+        setStatus("tenantList", "Noch keine Firma vorhanden. Per API /api/tenants/ anlegen.");
+        return;
+      }
+      setStatus("tenantList", tenants.map(t => `${t.name} (${t.slug})`).join(" | "), "ok");
+      if (!byId("tenantSlug").value) {
+        byId("tenantSlug").value = tenants[0].slug;
+        state.tenantSlug = tenants[0].slug;
+        localStorage.setItem("ba_tenant_slug", state.tenantSlug);
+      }
+    }
+
+    async function saveBranding() {
+      state.tenantSlug = byId("tenantSlug").value.trim();
+      if (!state.tenantSlug) {
+        setStatus("brandingStatus", "Bitte zuerst Tenant-Slug setzen.", "err");
+        return;
+      }
+      localStorage.setItem("ba_tenant_slug", state.tenantSlug);
+
+      const payload = {
+        logo_url: byId("logoUrl").value.trim(),
+        primary_color: byId("primaryColor").value.trim() || "#005F73",
+        secondary_color: byId("secondaryColor").value.trim() || "#E9D8A6",
+        header_text: byId("headerText").value.trim(),
+        footer_text: byId("footerText").value.trim(),
+      };
+
+      const result = await api("/api/tenant-branding/1/", "PUT", payload);
+      if (!result.ok) {
+        setStatus("brandingStatus", "Branding konnte nicht gespeichert werden.", "err");
+        return;
+      }
+      setStatus("brandingStatus", "Branding aktualisiert.", "ok");
+    }
+
+    async function createDocument() {
+      state.tenantSlug = byId("tenantSlug").value.trim();
+      localStorage.setItem("ba_tenant_slug", state.tenantSlug);
+
+      const baType = byId("baType").value;
+      const title = byId("baTitle").value.trim();
+      if (!title) {
+        setStatus("baStatus", "Bitte zuerst einen BA-Titel eingeben.", "err");
+        return;
+      }
+
+      let content;
+      const rawText = byId("baContent").value.trim();
+      try {
+        content = rawText ? JSON.parse(rawText) : getContentTemplate(baType);
+      } catch {
+        setStatus("baStatus", "Inhalt muss gueltiges JSON sein. Nutze ggf. 'Pflichtstruktur laden'.", "err");
+        return;
+      }
+
+      const result = await api("/api/ba/documents/", "POST", {
+        title,
+        ba_type: baType,
+        content,
+      });
+
+      if (!result.ok) {
+        setStatus("baStatus", parseErrorDetails(result.data), "err");
+        return;
+      }
+      setStatus("baStatus", `BA #${result.data.id} erstellt.`, "ok");
+      await loadDocuments();
+    }
+
+    async function startWizard() {
+      const result = await api("/api/wizard/sessions/", "POST", {
+        ba_type: byId("wizardType").value,
+        answers: {},
+      });
+      if (!result.ok) {
+        setStatus("wizardStatus", "Wizard konnte nicht gestartet werden.", "err");
+        return;
+      }
+      state.activeWizardId = result.data.id;
+      await showCurrentQuestion();
+    }
+
+    async function showCurrentQuestion() {
+      if (!state.activeWizardId) {
+        setStatus("wizardStatus", "Kein aktiver Wizard.");
+        return;
+      }
+      const result = await api(`/api/wizard/sessions/${state.activeWizardId}/current_question/`);
+      if (!result.ok) {
+        setStatus("wizardStatus", "Frage konnte nicht geladen werden.", "err");
+        return;
+      }
+      if (result.data.done) {
+        setStatus("wizardStatus", "Wizard abgeschlossen. Entwurf erzeugen moeglich.", "ok");
+      } else {
+        setStatus("wizardStatus", result.data.question.question, "ok");
+      }
+    }
+
+    async function sendWizardAnswer() {
+      if (!state.activeWizardId) {
+        setStatus("wizardStatus", "Kein aktiver Wizard.", "err");
+        return;
+      }
+      const result = await api(`/api/wizard/sessions/${state.activeWizardId}/answer/`, "POST", {
+        answer: byId("wizardAnswer").value.trim(),
+      });
+      if (!result.ok) {
+        setStatus("wizardStatus", "Antwort konnte nicht gespeichert werden.", "err");
+        return;
+      }
+      byId("wizardAnswer").value = "";
+      await showCurrentQuestion();
+    }
+
+    async function generateFromWizard() {
+      if (!state.activeWizardId) {
+        setStatus("wizardStatus", "Kein aktiver Wizard.", "err");
+        return;
+      }
+      const result = await api(`/api/wizard/sessions/${state.activeWizardId}/generate_draft/`, "POST", {
+        title: byId("wizardDraftTitle").value.trim() || "BA aus Wizard",
+      });
+      if (!result.ok) {
+        setStatus("wizardStatus", "Entwurf konnte nicht erstellt werden.", "err");
+        return;
+      }
+      setStatus("wizardStatus", `Entwurf #${result.data.id} erstellt.`, "ok");
+      await loadDocuments();
+    }
+
+    async function loadDocuments() {
+      const result = await api("/api/ba/documents/");
+      const docsNode = byId("docs");
+      docsNode.innerHTML = "";
+      if (!result.ok) {
+        setStatus("baStatus", "Dokumente konnten nicht geladen werden.", "err");
+        return;
+      }
+
+      const docs = result.data || [];
+      if (!docs.length) {
+        docsNode.innerHTML = "<div class='doc'><p>Keine BA vorhanden.</p></div>";
+        return;
+      }
+
+      docs.forEach(doc => {
+        const el = document.createElement("div");
+        el.className = "doc";
+        el.innerHTML = `
+          <h4>${doc.title}</h4>
+          <p>Typ: ${doc.ba_type} | Status: ${doc.status} | Version: ${doc.current_version}</p>
+          <div class="actions">
+            <button data-action="submit" data-id="${doc.id}">Einreichen</button>
+            <button data-action="approve" data-id="${doc.id}">Freigeben</button>
+            <button data-action="pdf" data-id="${doc.id}">PDF</button>
+          </div>
+        `;
+        docsNode.appendChild(el);
+      });
+    }
+
+    byId("docs").addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const id = button.dataset.id;
+      const action = button.dataset.action;
+
+      if (action === "submit") {
+        const result = await api(`/api/ba/documents/${id}/submit/`, "POST", {});
+        setStatus("baStatus", result.ok ? `BA #${id} eingereicht.` : parseErrorDetails(result.data), result.ok ? "ok" : "err");
+      }
+
+      if (action === "approve") {
+        const result = await api(`/api/ba/documents/${id}/approve/`, "POST", {});
+        setStatus("baStatus", result.ok ? `BA #${id} freigegeben.` : "Freigabe fehlgeschlagen.", result.ok ? "ok" : "err");
+      }
+
+      if (action === "pdf") {
+        const result = await api(`/api/ba/documents/${id}/export_pdf/`, "GET", null);
+        if (!result.ok) {
+          setStatus("baStatus", "PDF Export fehlgeschlagen.", "err");
+        } else {
+          const blobUrl = URL.createObjectURL(result.pdf);
+          window.open(blobUrl, "_blank");
+          setStatus("baStatus", `PDF fuer BA #${id} geoeffnet.`, "ok");
+        }
+      }
+
+      await loadDocuments();
+    });
+
+    async function loadAudit() {
+      const result = await api("/api/audit/events/");
+      if (!result.ok) {
+        setStatus("auditStatus", "Audit nicht verfuegbar (Admin-Rechte erforderlich).", "err");
+        return;
+      }
+      const items = result.data.slice(0, 5).map(e => `${e.event_type} (${e.entity_type}#${e.entity_id})`).join(" | ");
+      setStatus("auditStatus", items || "Keine Audit-Ereignisse.", "ok");
+    }
+
+    byId("loginBtn").addEventListener("click", () => loginOrRegister("login"));
+    byId("registerBtn").addEventListener("click", () => loginOrRegister("register"));
+    byId("loadTenantsBtn").addEventListener("click", loadTenants);
+    byId("saveBrandingBtn").addEventListener("click", saveBranding);
+    byId("loadTemplateBtn").addEventListener("click", () => loadContentTemplate());
+    byId("createBaBtn").addEventListener("click", createDocument);
+    byId("startWizardBtn").addEventListener("click", startWizard);
+    byId("sendWizardAnswerBtn").addEventListener("click", sendWizardAnswer);
+    byId("generateFromWizardBtn").addEventListener("click", generateFromWizard);
+    byId("loadDocsBtn").addEventListener("click", loadDocuments);
+    byId("loadAuditBtn").addEventListener("click", loadAudit);
+
+    byId("baType").addEventListener("change", () => loadContentTemplate(byId("baType").value));
+
+    byId("tenantSlug").addEventListener("change", (event) => {
+      state.tenantSlug = event.target.value.trim();
+      localStorage.setItem("ba_tenant_slug", state.tenantSlug);
+    });
+
+    if (!byId("baContent").value.trim()) loadContentTemplate(byId("baType").value);
+    updateAuthUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# Runtime / local artifacts
+*.log
+*.pdf
+pytest-cache-files-*/
+
+# Environment
+.env
+
+# IDE
+.idea/
+.vscode/
